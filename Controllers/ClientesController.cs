@@ -27,7 +27,7 @@ namespace projetointegrador.API.Controllers
         [HttpGet("GetAll")]
         public async Task<IActionResult> GetAllClientes()
         {
-            List<Cliente> listaCliente = await _clienteDbContext.Cliente.ToListAsync();
+            List<Cliente> listaCliente = await _clienteDbContext.Cliente.Include(cliente => cliente.Enderecos).ToListAsync();
 
             return Ok(listaCliente);
         }
@@ -90,8 +90,6 @@ namespace projetointegrador.API.Controllers
             return BadRequest("Erro ao criar cliente");
 
         }
-
-
 
     }
 }
