@@ -1,4 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
+using projetointegrador.API.Data;
+using projetointegrador.API.Model;
+using projetointegrador.API.Model.NovaPasta;
+using System.Threading.Tasks;
 
 namespace projetointegrador.API.Controllers
 {
@@ -10,23 +16,20 @@ namespace projetointegrador.API.Controllers
     [Route("api/[controller]")] //->DataAnnotation
     public class ClientesController : ControllerBase
     {
+
+        private readonly AppDbContext _clienteDbContext;
+        public ClientesController(AppDbContext context)
+        {
+            _clienteDbContext = context;
+        }
+
         //Anotation que referencia o metodo
         [HttpGet("GetAll")]
-        public IActionResult GetAllClientes()
+        public async Task<IActionResult> GetAllClientes()
         {
+            List<Cliente> listaCliente = await _clienteDbContext.Cliente.ToListAsync();
 
-            var clientes = new[]
-            {
-                //Utilizando, por enquanto, dados mockados
-                new { ID = 1, Nome = "Nicolay Neves", Email = "nickizito@email.com.br"},
-                new { ID = 2, Nome = "Matheus Cantanhante", Email = "matheuscunt@email.com.br"},
-                new { ID = 3, Nome = "Luiz Felipe", Email = "luizf@jesuscrito.com.br"},
-                new { ID = 4, Nome = "Maria Eduarda", Email = "zemaria@dudinhadograu.com.br"},
-
-             };
-            //Retorna HTTP 200 - Sucesso - Retorna dados no body (corpo da resposta) como JSON
-
-            return Ok("Clientes retornados com sucesso!");
+            return Ok(listaCliente);
         }
         [HttpGet("GetById{id}")]
         public IActionResult GetById([FromRoute] int id)
@@ -57,9 +60,38 @@ namespace projetointegrador.API.Controllers
             }
             //Retorna o cliente encontrado no formato JSON
             return Ok(cliente);
+        }
+        [HttpPost("CriarCliente")]
+        public async Task<IActionResult> CriarCliente([FromBody] criarClienteDTO dadosCliente)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
 
+            Cliente? clienteEncontrado = await _clienteDbContext.Cliente.FirstOrDefaultAsync(cliente => cliente.CPF == dadosCliente.CPF);
+            if (clienteEncontrado != null)
+            {
+                return BadRequest($"Já existe um cliente cadastrado com o CPF {dadosCliente.CPF}");
+            }
 
+            Cliente cliente = new Cliente
+            {
+                Nome = dadosCliente.Nome,
+                Email = dadosCliente.Email,
+                CPF = dadosCliente.CPF
+            };
+
+            _clienteDbContext.Cliente.Add(cliente);
+            int resultadoGravacao = await _clienteDbContext.SaveChangesAsync();
+
+            if (resultadoGravacao > 0)
+                return Created();
+            return BadRequest("Erro ao criar cliente");
 
         }
+
+
+
     }
 }

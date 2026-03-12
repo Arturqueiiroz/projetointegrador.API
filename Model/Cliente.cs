@@ -35,6 +35,19 @@ namespace projetointegrador.API.Model
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Exemplo de enumeração para tipo de cliente, caso queira categorizar os clientes em diferentes tipos.
 //    enum TipoCliente
 //    {
